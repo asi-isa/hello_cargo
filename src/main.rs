@@ -4,24 +4,24 @@ struct Fahrenheit(f64);
 #[derive(Debug)]
 struct Celsius(f64);
 
-trait Convert {
-    type Output;
-
-    fn convert(&self) -> Self::Output;
+trait Convert<T> {
+    fn convert(&self) -> T;
 }
 
-impl Convert for Fahrenheit {
-    type Output = Celsius;
-
-    fn convert(&self) -> Self::Output {
+impl Convert<Celsius> for Fahrenheit {
+    fn convert(&self) -> Celsius {
         Celsius((self.0 - 32.0) * 5.0 / 9.0)
     }
 }
 
-impl Convert for Celsius {
-    type Output = Fahrenheit;
+impl Convert<Fahrenheit> for Fahrenheit {
+    fn convert(&self) -> Fahrenheit {
+        Fahrenheit(self.0)
+    }
+}
 
-    fn convert(&self) -> Self::Output {
+impl Convert<Fahrenheit> for Celsius {
+    fn convert(&self) -> Fahrenheit {
         Fahrenheit(self.0 * 9.0 / 5.0 + 32.0)
     }
 }
@@ -30,6 +30,9 @@ fn main() {
     let f = Fahrenheit(100.0);
     let c = Celsius(100.0);
 
-    println!("{:?} are {:?}", f, f.convert());
+    let ftoc: Celsius = f.convert();
+    let ftof: Fahrenheit = f.convert();
+
+    println!("{:?} are {:?}", f, Convert::<Celsius>::convert(&f));
     println!("{:?} are {:?}", c, c.convert());
 }
